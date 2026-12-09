@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>세모 v2 프로토타입</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--bg:#f4f4f6;--app:#fff;--card:#fff;--soft:#fff6e6;--ink:#1f1f24;--sub:#55555e;--mute:#9a9aa3;--line:#ececf0;--acc:#ff9f0a;--acc2:#ffb300;--accInk:#d97a00;--red:#ef4444;--blue:#3b82f6;--ok:#22a861;--sh:0 2px 10px rgba(20,20,40,.06)}
+@media(prefers-color-scheme:dark){:root{--bg:#0d0d10;--app:#17171b;--card:#202026;--soft:#2c2416;--ink:#f2f2f5;--sub:#c3c3cc;--mute:#83838d;--line:#2c2c33;--accInk:#ffb547;--sh:0 2px 10px rgba(0,0,0,.4)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+.phone{position:relative;max-width:420px;min-height:100vh;margin:0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) 20px 100px;background:var(--app);box-shadow:0 0 30px rgba(0,0,0,.08)}
+.phone.noNav{padding-bottom:30px}
+h1{font-size:22px;font-weight:800;margin:0;letter-spacing:-.3px}
+h2{font-size:17px;font-weight:800;margin:24px 0 10px;letter-spacing:-.2px;display:flex;align-items:center;justify-content:space-between}
+h2 small{font-size:12.5px;color:var(--mute);font-weight:500}
+.m{color:var(--mute);font-size:12.5px}.sub{color:var(--sub);font-size:13.5px}
+.cap{color:var(--accInk);font-size:12px;margin:4px 0 10px}
+.center{text-align:center}
+/* 로고 */
+.logo{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--acc);font-weight:900;font-size:26px;letter-spacing:-.5px}
+.logo svg{width:64px;height:64px}
+.splash{min-height:calc(100vh - 60px);display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,var(--soft),transparent 60%)}
+/* 상단 */
+.top{display:flex;align-items:center;gap:10px;min-height:44px;margin-bottom:6px}
+.top .tt{flex:1;text-align:center;font-weight:800;font-size:17px}
+.ib{border:0;background:none;padding:6px;border-radius:10px;cursor:pointer;display:grid;place-items:center;min-width:34px;min-height:34px}
+.ib svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.prog{display:flex;justify-content:center;gap:6px;margin:4px 0 18px}.prog i{width:8px;height:8px;border-radius:50%;background:var(--line)}.prog i.on{background:var(--acc)}.prog i.cur{width:22px;border-radius:5px;background:var(--acc)}
+.stepT{font-size:21px;font-weight:800;text-align:center;margin:6px 0 4px}
+.stepS{text-align:center;color:var(--sub);font-size:13.5px;margin-bottom:18px}
+/* 버튼 */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:14px;padding:15px;font-weight:700;background:var(--acc);color:#fff;cursor:pointer;margin-top:14px;transition:transform .08s,filter .2s}
+.btn:active{transform:scale(.98)}.btn:disabled{background:var(--line);color:var(--mute);cursor:default}
+.btn.ghost{background:var(--app);color:var(--accInk);border:1.5px solid var(--acc)}
+.btn.gray{background:var(--line);color:var(--sub)}
+.fixedBtm{position:sticky;bottom:12px;margin-top:22px}
+/* 입력 */
+.field{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;margin:10px 0;background:var(--card)}
+.field:focus-within{border-color:var(--acc)}
+.field svg{width:20px;height:20px;stroke:var(--mute);fill:none;stroke-width:1.8;flex:none}
+.field input{flex:1;border:0;outline:0;background:none;min-width:0}
+.err{color:var(--red);font-size:13px;margin:6px 2px}
+.note{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--sub);margin:12px 0}
+/* 칩 */
+.chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips.wrap{flex-wrap:wrap;overflow:visible}
+.chip{flex:none;border:1.5px solid var(--line);background:var(--card);border-radius:20px;padding:7px 13px;font-size:13.5px;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.chip.sm{padding:5px 11px;font-size:12.5px}
+/* 선택 타일(관심 정보) */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{position:relative;border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:14px 6px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;cursor:pointer;min-height:86px}
+.tile .em{font-size:24px}.tile.on{background:var(--soft);border-color:var(--acc);font-weight:700}
+.tile .rk{position:absolute;top:-7px;right:-5px;background:var(--acc);color:#fff;border-radius:10px;font-size:11px;font-weight:800;padding:1px 7px}
+/* 리스트 행(사용자 정보) */
+.rowSel{display:flex;align-items:center;justify-content:space-between;background:var(--bg);border-radius:14px;padding:14px 16px;margin:10px 0}
+.rowSel b{font-weight:600}.rowSel .v{color:var(--sub);font-size:14px}
+.seg{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+/* 토글 */
+.tg{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line)}
+.tg .lb{flex:1}
+.sw{width:46px;height:28px;border-radius:14px;background:var(--line);border:0;position:relative;cursor:pointer;transition:.2s;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:.2s}
+.sw.on{background:var(--acc)}.sw.on::after{left:21px}
+/* 약관 */
+.agree{display:flex;align-items:center;gap:10px;padding:12px 2px;cursor:pointer}
+.agree.all{border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-bottom:6px;font-weight:800}
+.cb{width:22px;height:22px;border-radius:7px;border:1.5px solid var(--mute);display:grid;place-items:center;flex:none}
+.cb.on{background:var(--acc);border-color:var(--acc)}.cb svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:3;opacity:0}.cb.on svg{opacity:1}
+.agree .lb{flex:1;font-size:14px}.agree .req{color:var(--accInk);font-weight:700}
+.more{border:0;background:none;color:var(--mute);font-size:12.5px;text-decoration:underline;cursor:pointer;padding:4px}
+.terms{background:var(--bg);border-radius:12px;padding:12px 14px;font-size:12.5px;color:var(--sub);margin:0 0 8px 32px}
+.terms table{width:100%;border-collapse:collapse;margin:6px 0}.terms td,.terms th{border:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}.terms th{background:var(--card);font-weight:700}
+/* 카드 */
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 14px;margin:10px 0;box-shadow:var(--sh)}
+.row{display:flex;gap:12px;align-items:flex-start}
+.body{flex:1;min-width:0}
+.t{font-weight:700;font-size:14.5px;line-height:1.35}
+.t a{display:inline}
+.t a:hover{text-decoration:underline}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:5px;font-size:12px;color:var(--mute)}
+.tag{display:inline-block;border-radius:6px;padding:1px 7px;font-size:11.5px;font-weight:700;background:var(--bg);color:var(--sub)}
+.tag.p0{background:#fde8e8;color:#c22}.tag.p1{background:#fff0d9;color:#c46a00}.tag.p2{background:#e3eefe;color:#2563c9}.tag.p3{background:#eef0f2;color:#5b6270}
+@media(prefers-color-scheme:dark){.tag.p0{background:#3a1d1d;color:#ff8a8a}.tag.p1{background:#3a2a12;color:#ffbd5c}.tag.p2{background:#18263d;color:#8ab4ff}.tag.p3{background:#2a2c31;color:#aab}}
+.tag.out{background:none;border:1px dashed var(--mute);color:var(--mute)}
+.dd{flex:none;min-width:48px;text-align:center;border-radius:10px;padding:8px 4px;font-weight:800;font-size:13px;background:var(--soft);color:var(--accInk)}
+.dd.hot{background:#fde8e8;color:#d33}
+@media(prefers-color-scheme:dark){.dd.hot{background:#3a1d1d;color:#ff8a8a}}
+.why{margin-top:8px;padding:7px 10px;background:var(--bg);border-radius:10px;font-size:12px;color:var(--sub)}
+.why b{color:var(--accInk)}
+.go{display:inline-flex;align-items:center;gap:4px;margin-top:8px;font-size:12.5px;font-weight:700;color:var(--accInk)}
+.go svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.2}
+.side{display:flex;flex-direction:column;align-items:center;gap:6px}
+.ck{flex:none;width:32px;height:32px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);cursor:pointer;display:grid;place-items:center;padding:0}
+.ck path{fill:none;stroke:#fff;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24}
+.bm{border:0;background:none;cursor:pointer;padding:2px;color:var(--mute)}
+.bm svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}.bm.on{color:var(--acc)}.bm.on svg{fill:var(--acc)}
+.done .ck{background:var(--ok);border-color:var(--ok)}.done .ck path{stroke-dashoffset:0}.done .t{text-decoration:line-through;opacity:.5}
+.fresh .ck{animation:pop .4s}.fresh .ck path{animation:draw .35s .1s backwards}
+.done::after{content:"완료";position:absolute;right:70px;top:8px;border:2px solid var(--ok);color:var(--ok);padding:0 7px;border-radius:6px;font-weight:800;font-size:13px;transform:rotate(-12deg)}
+.fresh::after{animation:stamp .35s}
+/* 홈 */
+.hello{background:linear-gradient(135deg,var(--soft),transparent);border-radius:18px;padding:16px;margin:8px -4px 0}
+.hello h1{font-size:21px;line-height:1.35}
+.strk{display:inline-flex;align-items:center;gap:4px;padding:5px 11px;border-radius:20px;background:var(--card);box-shadow:var(--sh);font-weight:800;font-size:14px}
+.fl{display:inline-block;animation:pop .6s}
+.push{display:flex;gap:10px;align-items:flex-start;margin:12px 0;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:13px;box-shadow:var(--sh)}
+.cos{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 14px;margin:10px 0;box-shadow:var(--sh)}
+.cos .hd{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:14px}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:7px 0 4px}.bar i{display:block;height:100%;background:var(--acc);border-radius:4px}
+.vids{margin:6px 0 0;padding:0;list-style:none;font-size:12.5px;color:var(--sub)}.vids li{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-top:1px dashed var(--line)}
+.loading{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px;color:var(--sub);font-size:13.5px}.loading .spin{border-color:var(--line);border-top-color:var(--acc)}
+.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:20;padding:11px 16px;border-radius:14px;background:var(--ok);color:#fff;font-weight:700;font-size:14px;box-shadow:0 6px 20px #0003;animation:drop .3s;max-width:380px}
+.mini{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;background:var(--bg);margin:7px 0;cursor:pointer}
+.mini .dd{min-width:40px;padding:4px;font-size:12px}
+.mini .x{flex:1;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 검색 */
+.search{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:14px;padding:11px 14px;margin:6px 0 10px}
+.search svg{width:18px;height:18px;stroke:var(--mute);fill:none;stroke-width:2;flex:none}
+.search input{flex:1;border:0;outline:0;background:none;min-width:0}
+.flabel{font-size:12px;font-weight:700;color:var(--sub);margin:8px 0 2px}
+.sortbar{display:flex;align-items:center;justify-content:space-between;margin:10px 0 2px}
+/* 달력 */
+.strip{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0}
+.day{border:0;padding:7px 0;border-radius:12px;background:var(--bg);display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.day small{color:var(--mute);font-size:11px}.day b{font-size:15px}.day i{color:var(--acc);font-size:8px;height:11px;font-style:normal;letter-spacing:1px}
+.day.today b{color:var(--accInk)}
+.day.on{background:var(--acc);color:#fff}.day.on small,.day.on i,.day.on b{color:#fff}
+.day.sun small{color:var(--red)}
+/* 마이 */
+.prof{display:flex;align-items:center;gap:14px;padding:16px;border-radius:18px;background:var(--soft)}
+.av{width:52px;height:52px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:800;font-size:20px}
+.menu{display:flex;align-items:center;justify-content:space-between;padding:15px 2px;border-bottom:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left}
+/* 탭바 */
+nav{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(420px,100%);display:flex;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));background:var(--app);border-top:1px solid var(--line);z-index:10}
+nav button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--mute);cursor:pointer;padding:4px 0}
+nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--acc);font-weight:700}
+.bigCheck{width:96px;height:96px;border-radius:50%;background:var(--acc);display:grid;place-items:center;margin:60px auto 22px;animation:pop .6s}
+.bigCheck svg{width:48px;height:48px;stroke:#fff;fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.spin{width:16px;height:16px;border:2px solid #fff8;border-top-color:#fff;border-radius:50%;animation:rot .7s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+@keyframes draw{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}@keyframes pop{50%{transform:scale(1.25)}}@keyframes stamp{from{transform:rotate(-12deg) scale(2.4);opacity:0}}@keyframes drop{from{transform:translate(-50%,-20px);opacity:0}}
+</style></head><body><div class="phone" id="app"></div>
+<script>
+/* ===== 데이터 정의 (기존 구조 유지 + url·학적 조건 추가) ===== */
+const G={study:'학점·학사',money:'장학·학비',extra:'비교과·마일리지',career:'취업·진로',contest:'공모전·대외활동',startup:'창업',global:'해외·교환',lang:'어학',learn:'학습·자격증',perk:'제휴·행사'};
+const GI={study:'📚',money:'💰',extra:'🏅',career:'💼',contest:'🏆',startup:'🚀',global:'✈️',lang:'🗣️',learn:'📝',perk:'🎉'};
+const T={it:'IT·개발',design:'디자인·영상',plan:'기획·마케팅',acad:'학술·연구',vol:'봉사',startup:'창업'};
+const PN=['필수','기회','탐색','생활'];
+// 출처별 기본 링크 (프로토타입: 실제 게시물 대신 해당 출처의 목록 페이지로 이동)
+const U={
+ '코스모스':'https://ecampus.sejong.ac.kr/',
+ '학사공지':'https://www.sejong.ac.kr/kor/intro/notice3.do',
+ '장학공지':'https://www.sejong.ac.kr/kor/intro/notice7.do',
+ '국제교류':'https://www.sejong.ac.kr/kor/intro/notice4.do',
+ '취업공지':'https://www.sejong.ac.kr/kor/intro/notice6.do',
+ '두드림':'http://do.sejong.ac.kr/',
+ '링커리어':'https://linkareer.com/',
+ '캠퍼스픽':'https://www.campuspick.com/',
+ '학술정보원':'https://library.sejong.ac.kr/',
+ '총학생회':'https://www.instagram.com/',
+ '학사일정':'https://www.sejong.ac.kr/kor/academics/academic-calendar.do'};
+// s=출처 c=카테고리 p=우선순위(0필수~3생활) d=마감까지 일수 g=대상학년 x=타학과수강자 b=혜택 tg=관심태그 st=재학생 한정 u=링크
+const I=[
+{demoCos:1,s:'코스모스',t:'[교양] 3주차 필수 시청 영상',c:'study',p:0,d:1,u:U['코스모스']},
+{demoCos:1,s:'코스모스',t:'타 학과 개설 수업 과제 공지',c:'study',p:0,d:2,x:1,u:U['코스모스']},
+{s:'공식 홈페이지',t:'수강 정정 기간 안내',c:'study',p:0,d:3,st:1,u:U['학사공지']},
+{s:'공식 홈페이지',t:'교내 장학 신청',c:'money',p:1,d:4,b:1,st:1,u:U['장학공지']},
+{s:'공식 홈페이지',t:'교환학생 지원 안내',c:'global',p:1,d:12,g:[2,3],u:U['국제교류']},
+{s:'두드림',t:'영어 말하기 챌린지 (마일리지)',c:'extra',p:1,d:2,b:1,u:U['두드림']},
+{s:'두드림',t:'창업 아이디어 부트캠프',c:'startup',p:1,d:6,tg:['startup'],u:U['두드림']},
+{s:'두드림',t:'진로 멘토링 데이',c:'career',p:2,d:9,g:[3,4],u:U['두드림']},
+{s:'링커리어',t:'IT 서비스 기획 공모전',c:'contest',p:2,d:7,tg:['it','plan'],u:U['링커리어']},
+{s:'캠퍼스픽',t:'영상 크리에이터 서포터즈',c:'contest',p:2,d:10,tg:['design'],u:U['캠퍼스픽']},
+{s:'캠퍼스픽',t:'환경 봉사 대외활동',c:'contest',p:2,d:5,tg:['vol'],u:U['캠퍼스픽']},
+{s:'학술정보원',t:'논문·자료 검색 특강',c:'learn',p:2,d:3,tg:['acad'],u:U['학술정보원']},
+{s:'학술정보원',t:'모의 TOEIC 응시 신청',c:'lang',p:2,d:2,u:U['학술정보원']},
+{s:'총학생회',t:'제휴 카페 20% 할인',c:'perk',p:3,d:20,b:1,u:U['총학생회']},
+{s:'총학생회',t:'가을 축제 부스 신청',c:'perk',p:3,d:8,u:U['총학생회']},
+// v2 추가: 검색·필터 시연용
+{s:'공식 홈페이지',t:'2027-1학기 복학 신청 안내',c:'study',p:0,d:11,u:U['학사공지']},
+{s:'공식 홈페이지',t:'근로장학생 모집',c:'money',p:1,d:5,b:1,st:1,u:U['장학공지']},
+{s:'공식 홈페이지',t:'겨울방학 IT기업 현장실습 인턴십',c:'career',p:1,d:9,g:[3,4],tg:['it'],u:U['취업공지']},
+{s:'링커리어',t:'대학생 마케팅 서포터즈 12기',c:'contest',p:2,d:13,tg:['plan'],u:U['링커리어']},
+{s:'두드림',t:'컴활 1급 자격증 특강',c:'learn',p:2,d:6,b:1,u:U['두드림']},
+{s:'공식 홈페이지',t:'어학성적 우수 장학금 (토익·토플)',c:'lang',p:1,d:14,b:1,u:U['장학공지']}];
+
+/* ===== 상태 ===== */
+const P0={major:'자유전공',grade:1,status:'재학',cross:false,goals:[],tags:[],money:'조금',al:['D-3','D-1'],noti:{notice:true,deadline:true,weekly:true},cos:'연동'};
+const S0={scr:'splash',step:0,tab:'home',day:-1,done:{},saved:{},last:null,streak:3,hit:0,toast:'',
+ agree:{tos:false,priv:false,mkt:false},open:'',auth:null,authMode:'demo',err:'',busy:false,
+ q:'',fc:'all',fs:'all',fo:'all',sort:'score'};
+let P=structuredClone(P0),S=structuredClone(S0);
+const KEY='semo-v2';
+// 저장: 비밀번호는 어떤 경우에도 상태·저장소에 남기지 않음
+function save(){try{localStorage.setItem(KEY,JSON.stringify({P,S:{...S,toast:'',last:null,busy:false,err:'',open:'',cosLoading:false}}))}catch(e){}}
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j){P={...P0,...j.P};S={...S0,...j.S};if(S.scr==='splash')S.scr='terms'}}catch(e){}}
+
+/* ===== 코스모스 스냅샷 (팀원 계정으로 미리 뜬 JSON, 비밀번호·토큰 없음) ===== */
+let COS=null,COS_BASE=0;const COS_KEY='semo-cosmos-snapshot';
+function useSnapshot(j,from){
+ if(!j||j.schema!=='semo-cosmos-snapshot/1')throw Error('세모 스냅샷 형식이 아니에요');
+ COS={...j,from};I.length=COS_BASE;
+ const now=Date.now();
+ (j.deadlines||[]).forEach(e=>{const d=Math.ceil((new Date(e.due)-now)/864e5);if(d<0)return;
+  I.push({s:'코스모스',t:(e.course?'['+e.course+'] ':'')+e.title,c:'study',p:0,d,u:e.url||U['코스모스'],cos:1})});
+ try{localStorage.setItem(COS_KEY,JSON.stringify(j))}catch(e){}}
+async function initSnapshot(){COS_BASE=I.length;
+ try{const r=await fetch('cosmos-snapshot.json',{cache:'no-store'});if(r.ok){useSnapshot(await r.json(),'site');return render()}}catch(e){}
+ try{const j=JSON.parse(localStorage.getItem(COS_KEY));if(j){useSnapshot(j,'local');render()}}catch(e){}}
+function cosPanel(){if(P.cos==='나중에')return'';
+ if(S.cosLoading)return`<h2>코스모스 영상 진도</h2><div class="cos loading"><span class="spin"></span>코스모스에서 진도를 불러오는 중…</div>`;
+ if(!COS)return`<h2>코스모스 영상 진도</h2><div class="cos"><div class="sub">아직 불러온 진도가 없어요.</div><div class="m">시연 준비: 마이 &gt; 코스모스 스냅샷 불러오기</div></div>`;
+ const t=new Date(COS.generatedAt),ts=isNaN(t)?'':`${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')} 기준`;
+ return`<h2>코스모스 영상 진도 <small>${ts}</small></h2>`+COS.courses.map(c=>{const v=c.videos||[],left=v.filter(x=>x.percent!=null&&x.percent<100);
+  return`<a class="cos" style="display:block" href="${esc(c.url)}" target="_blank" rel="noopener" data-a="open"><div class="hd"><span>${esc(c.name)}</span><span style="color:var(--accInk)">${c.avgPercent??'-'}%</span></div>
+  <div class="bar"><i style="width:${Math.min(100,c.avgPercent||0)}%"></i></div><div class="m">영상 ${v.length}개 중 ${left.length?`<b style="color:var(--red)">${left.length}개 미완료</b>`:'모두 완료 🎉'}</div>
+  ${left.length?`<ul class="vids">${left.slice(0,3).map(x=>`<li><span>${esc(x.week?x.week+'주차 · ':'')}${esc(x.title)}</span><b>${x.percent}%</b></li>`).join('')}</ul>`:''}</a>`}).join('')+`<div class="m">${esc(COS.source||'')}</div>`}
+
+/* ===== 점수 로직 (원안 유지) ===== */
+const dl=d=>d>=20?'상시':'D-'+d;
+function sc(it){const r=P.goals.indexOf(it.c);let i=r<0?0:3-r;if((it.tg||[]).some(x=>P.tags.includes(x)))i++;
+const u=it.d<=1?3:it.d<=3?2:it.d<=7?1:0,b=it.b&&P.money!=='필요 없음'?1:0,m=3-it.p;return{m:m*5,i:i*3,u:u*4,b,sum:m*5+i*3+u*4+b}}
+// 대상 적합성 게이트(0/1): 학년·타학과·코스모스 + v2에서 학적(재학/휴학) 추가
+const why0=it=>it.g&&!it.g.includes(P.grade)?it.g.join('·')+'학년 대상':it.x&&!P.cross?'타 학과 수강자 대상':it.s==='코스모스'&&P.cos==='나중에'?'코스모스 미연동':it.st&&P.status!=='재학'?'재학생 대상':'';
+const ok=it=>!why0(it);
+const all=()=>I.map((it,i)=>({...it,i,sc:sc(it)})).filter(it=>!(COS&&it.demoCos));
+const list=()=>all().filter(ok).sort((a,b)=>b.sc.sum-a.sc.sum);
+const inGoal=it=>P.goals.includes(it.c);
+
+/* ===== 아이콘 ===== */
+const ic={
+ back:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+ bell:'<svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 004 0"/></svg>',
+ home:'<svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z"/></svg>',
+ find:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+ cal:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+ star:'<svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>',
+ bmk:'<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',
+ user:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>',
+ ext:'<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg>',
+ id:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="12" r="2.5"/><path d="M14 10h4M14 14h3"/></svg>',
+ lock:'<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>',
+ chk:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ logo:'<svg viewBox="0 0 64 64"><rect x="10" y="12" width="44" height="42" rx="10" fill="#ff9f0a"/><rect x="10" y="12" width="44" height="12" rx="6" fill="#ffb300"/><circle cx="22" cy="12" r="3.5" fill="#fff"/><circle cx="42" cy="12" r="3.5" fill="#fff"/><path d="M21 37l7 7 15-15" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=document.getElementById('app'),WD='일월화수목금토';
+
+/* ===== 공통 카드 ===== */
+function card(it,o={}){const out=o.search&&!inGoal(it),w=why0(it),hot=it.d<=3;
+ return`<div class="card${S.done[it.i]?' done':''}${S.last===it.i?' fresh':''}"><div class="row">
+ <button class="ck" data-a="done" data-v="${it.i}" aria-label="완료 표시"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+ <div class="body"><div class="t"><a href="${it.u}" target="_blank" rel="noopener" data-a="open" data-v="${it.i}">${esc(it.t)}</a></div>
+ <div class="meta"><span class="tag p${it.p}">${PN[it.p]}</span><span>${esc(it.s)}</span><span>· ${G[it.c]}</span>${out?'<span class="tag out">내 설정 외</span>':''}${w?`<span class="tag out">${w}</span>`:''}</div>
+ ${o.full?`<div class="why">왜 추천? 필수 ${it.sc.m} + 관심 ${it.sc.i} + 임박 ${it.sc.u}${it.sc.b?' + 혜택 1':''} = <b>${it.sc.sum}점</b></div>`:''}
+ <a class="go" href="${it.u}" target="_blank" rel="noopener" data-a="open" data-v="${it.i}">${it.s==='코스모스'?'코스모스에서 보기':'신청하러 가기'} ${ic.ext}</a></div>
+ <div class="side"><div class="dd${hot?' hot':''}">${dl(it.d)}</div><button class="bm${S.saved[it.i]?' on':''}" data-a="save" data-v="${it.i}" aria-label="저장">${ic.bmk}</button></div>
+ </div></div>`}
+
+/* ===== 온보딩 화면 ===== */
+function splash(){return`<div class="splash"><div class="logo">${ic.logo}<span>세모</span><span class="m" style="font-weight:500">세종 정보 모음 · 마감 전에 챙겨드려요</span></div></div>`}
+function terms(){const a=S.agree,allOn=a.tos&&a.priv&&a.mkt,cb=on=>`<span class="cb${on?' on':''}">${ic.chk}</span>`;
+ const item=(k,req,lb)=>`<div class="agree" data-a="agree" data-v="${k}">${cb(a[k])}<span class="lb"><span class="${req?'req':''}">(${req?'필수':'선택'})</span> ${lb}</span><button class="more" data-a="open-t" data-v="${k}">${S.open===k?'닫기':'보기'}</button></div>${S.open===k?TX[k]:''}`;
+ return`<div class="top"><span class="tt">서비스 이용 동의</span></div><div class="prog"><i class="cur"></i><i></i><i></i><i></i><i></i></div>
+ <div class="logo" style="font-size:20px;margin:6px 0 4px">${ic.logo}</div>
+ <div class="stepT">시작하기 전에 확인해 주세요</div><div class="stepS">세모는 학번 인증으로 내 학과·학년을 확인해<br>맞춤 정보를 보여줘요</div>
+ <div class="agree all" data-a="agree" data-v="all">${cb(allOn)}<span class="lb">전체 동의하기</span></div>
+ ${item('tos',1,'서비스 이용약관')}${item('priv',1,'개인정보 수집·이용 동의 (학번·비밀번호 처리 포함)')}${item('mkt',0,'마감 알림·맞춤 정보 푸시 수신')}
+ <div class="note">🔒 포털 비밀번호는 학생 인증 1회에만 쓰고 저장하지 않아요. 동의하지 않으면 인증 없이 둘러보기만 가능해요.</div>
+ <div class="fixedBtm"><button class="btn" data-a="toLogin" ${a.tos&&a.priv?'':'disabled'}>동의하고 학번 인증하기</button>
+ <button class="btn ghost" data-a="guest">동의 없이 둘러보기 (샘플 프로필)</button></div>`}
+const TX={
+ tos:`<div class="terms"><b>제1조 (목적)</b> 본 약관은 세모(세종 정보 모음, 이하 "서비스")이 세종대학교 재학생에게 교내 공지·장학·비교과·대외활동 정보를 모아 맞춤 제공하는 데 필요한 사항을 정합니다.<br><b>제2조 (정보의 출처)</b> 서비스는 학교 공식 홈페이지, 두드림, 학술정보원, 총학생회, 외부 플랫폼의 공개 게시물을 요약·링크합니다. 원문과 신청은 각 출처 사이트에서 이뤄지며, 최종 일정은 원문을 기준으로 합니다.<br><b>제3조 (비공식 서비스)</b> 본 서비스는 학생 팀 프로젝트 프로토타입으로 세종대학교의 공식 서비스가 아닙니다.</div>`,
+ priv:`<div class="terms"><table><tr><th>항목</th><th>목적</th><th>보유 기간</th></tr>
+ <tr><td>학번</td><td>재학생 여부 확인, 계정 식별</td><td>회원 탈퇴 시 즉시 파기</td></tr>
+ <tr><td>포털 비밀번호</td><td>세종대 포털 학생 인증 1회</td><td><b>저장하지 않음</b> (인증 직후 메모리에서 삭제)</td></tr>
+ <tr><td>이름·학과·학년·학적</td><td>대상 조건(학년·학과·학적) 필터, 맞춤 추천</td><td>회원 탈퇴 시 즉시 파기</td></tr>
+ <tr><td>관심 분야·알림 설정·저장/완료 기록</td><td>추천 점수 계산, 마감 알림</td><td>회원 탈퇴 시 즉시 파기</td></tr></table>
+ • 소득·성적·연락처·주민번호 등 민감정보는 수집하지 않습니다.<br>• 인증 요청은 암호화(HTTPS)된 서버를 통해서만 전송되며, 실제 서비스에서는 앱이 아닌 자체 서버에서 포털 인증을 수행합니다.<br>• 동의를 거부할 수 있으며, 이 경우 학번 인증과 맞춤 추천 없이 샘플 화면만 이용할 수 있습니다.<br>• 마이 &gt; 동의 철회 및 탈퇴에서 언제든 동의를 철회할 수 있습니다.</div>`,
+ mkt:`<div class="terms">마감 D-7/D-3/D-1 알림, 매일 오전 맞춤 정보 3건 푸시를 받습니다. 거부해도 서비스 이용에는 제한이 없으며, 마이 &gt; 알림 설정에서 바꿀 수 있습니다.</div>`};
+function login(){return`<div class="top"><button class="ib" data-a="back" data-v="terms" aria-label="뒤로">${ic.back}</button><span class="tt">학번 인증</span><span style="width:34px"></span></div><div class="prog"><i class="on"></i><i class="cur"></i><i></i><i></i><i></i></div>
+ <div class="stepT">세종대 학생 인증</div><div class="stepS">세종대 포털(학사정보시스템) 계정으로<br>재학 여부와 학과·학년을 확인해요</div>
+ <form id="lf" autocomplete="off">
+ <label class="field">${ic.id}<input name="sid" inputmode="numeric" maxlength="8" placeholder="학번 8자리 (예: 25011234)" value="${esc(S.sidDraft||'')}"></label>
+ <label class="field">${ic.lock}<input name="pw" type="password" placeholder="포털 비밀번호"></label>
+ ${S.err?`<div class="err">${esc(S.err)}</div>`:''}
+ <div class="flabel" style="margin-top:14px">인증 방식</div>
+ <div class="chips wrap">${[['demo','가상 인증 (시연용)'],['live','실제 포털 인증 (데모 서버)']].map(([k,l])=>`<button type="button" class="chip sm${S.authMode===k?' on':''}" data-a="mode" data-v="${k}">${l}</button>`).join('')}</div>
+ <div class="note">${S.authMode==='demo'?'시연용: 학번 8자리와 아무 비밀번호(4자 이상)로 통과해요. 학번 앞 2자리로 학년을 계산하고, 학번 끝자리가 홀수면 자유전공으로 가정해요.':'⚠️ PRO-SEJONGPEIA 데모 서버(lab.suhsaechan.kr)로 학번·비밀번호를 보내 세종대 포털에 1회 로그인해요. 입력값은 저장되지 않지만 제3자 서버이므로 시연 때는 본인 계정으로만, 꼭 필요할 때만 쓰세요. 실제 서비스는 자체 서버에서 같은 라이브러리로 인증해야 해요.'}</div>
+ <button class="btn" type="submit" ${S.busy?'disabled':''}>${S.busy?'<span class="spin"></span> 인증 중…':'인증하고 계속하기'}</button></form>`}
+function survey(){const s=S.step,g=P.goals,a=S.auth||{};let h='';
+ const sel=(k,arr,lb=v=>v)=>`<div class="seg">${arr.map(v=>`<button class="chip sm${P[k]===v?' on':''}" data-a="s" data-k="${k}" data-v="${v}">${lb(v)}</button>`).join('')}</div>`;
+ if(s==0)h=`<div class="stepT">사용자 정보를 확인해주세요</div><div class="stepS">${a.name?'학번 인증으로 불러온 정보예요. 다르면 고쳐주세요':'대상 조건(학년·학과·학적) 필터에 사용해요'}</div>
+ <div class="rowSel"><b>학교</b><span class="v">세종대학교</span></div>
+ <div class="rowSel" style="display:block"><div style="display:flex;justify-content:space-between"><b>학과 / 전공</b><span class="v">${esc(a.majorName||P.major)}</span></div>${sel('major',['자유전공','학과 소속'])}</div>
+ <div class="rowSel" style="display:block"><div style="display:flex;justify-content:space-between"><b>학년</b><span class="v">${P.grade}학년</span></div>${sel('grade',[1,2,3,4],v=>v+'학년')}</div>
+ <div class="rowSel" style="display:block"><div style="display:flex;justify-content:space-between"><b>학적</b><span class="v">${P.status}</span></div>${sel('status',['재학','휴학','졸업유예'])}</div>
+ <div class="rowSel" style="display:block"><div style="display:flex;justify-content:space-between"><b>타 학과 수업도 듣나요?</b><span class="v">${P.cross?'예':'아니오'}</span></div><div class="cap">→ 타 학과 공지 자동 구독</div><div class="seg"><button class="chip sm${P.cross?' on':''}" data-a="s" data-k="cross" data-v="y">예</button><button class="chip sm${!P.cross?' on':''}" data-a="s" data-k="cross" data-v="n">아니오</button></div></div>`;
+ if(s==1)h=`<div class="stepT">요즘 챙기고 싶은 것</div><div class="stepS">최대 3개, 누른 순서가 순위예요<br><span class="m">1위 3점 · 2위 2점 · 3위 1점</span></div><div class="grid3">${Object.keys(G).map(k=>`<button class="tile${g.includes(k)?' on':''}" data-a="m" data-k="goals" data-v="${k}">${g.includes(k)?`<span class="rk">${g.indexOf(k)+1}위</span>`:''}<span class="em">${GI[k]}</span>${G[k]}</button>`).join('')}</div>`;
+ if(s==2)h=`<div class="stepT">관심 분야를 선택해주세요</div><div class="stepS">정보의 관심 태그와 겹치면 +1점이에요</div><div class="chips wrap">${Object.keys(T).map(k=>`<button class="chip${P.tags.includes(k)?' on':''}" data-a="m" data-k="tags" data-v="${k}">${T[k]}</button>`).join('')}</div>
+ <div class="flabel" style="margin-top:22px">장학·근로 정보가 필요해요?</div><div class="cap">→ 혜택 가중치 (소득·성적은 묻지 않음)</div>${sel('money',['매우 필요','조금','필요 없음'])}`;
+ if(s==3)h=`<div class="stepT">알림 설정을 해주세요</div><div class="stepS">중요한 정보를 놓치지 않도록 알림을 설정해보세요</div>
+ ${[['notice','🔔','맞춤 정보 알림 (매일 3건)'],['deadline','📅','마감일 알림'],['weekly','🗓️','주간 요약 알림']].map(([k,e,l])=>`<div class="tg"><span>${e}</span><span class="lb">${l}</span><button class="sw${P.noti[k]?' on':''}" data-a="noti" data-v="${k}" aria-label="${l}"></button></div>`).join('')}
+ <div class="flabel" style="margin-top:18px">마감 알림은 며칠 전에 받을까요?</div><div class="chips wrap">${['D-7','D-3','D-1'].map(v=>`<button class="chip${P.al.includes(v)?' on':''}" data-a="m" data-k="al" data-v="${v}">${v}</button>`).join('')}</div>
+ <div class="flabel" style="margin-top:18px">코스모스 연동</div><div class="cap">→ 수업 필수 과제·영상(P0)을 켜는 스위치 (연동은 모형)</div>${sel('cos',['연동','수동 입력','나중에'])}`;
+ return`<div class="top"><button class="ib" data-a="b" aria-label="뒤로">${ic.back}</button><span class="tt"></span><span style="width:34px"></span></div><div class="prog">${[0,1,2,3,4].map(i=>`<i class="${i==s+1?'cur':i<=s?'on':''}"></i>`).join('')}</div>${h}
+ <div class="fixedBtm"><button class="btn" data-a="n" ${s==1&&!g.length?'disabled':''}>${s==3?'완료':'다음'}</button></div>`}
+function welcome(){return`<div class="bigCheck">${ic.chk}</div><div class="stepT">${S.auth?.name?esc(S.auth.name)+'님, ':''}세모 준비 완료!</div><div class="stepS">${P.major} · ${P.grade}학년 · 관심 ${P.goals.map(k=>G[k]).join(', ')}<br>기준으로 오늘 꼭 볼 정보를 골라뒀어요</div><div class="fixedBtm" style="margin-top:60px"><button class="btn" data-a="start">시작하기</button></div>`}
+
+/* ===== 메인 탭 ===== */
+function home(){const L=list(),top=L.slice(0,3),soon=L.filter(x=>x.d<=7).sort((a,b)=>a.d-b.d).slice(0,4),n=all().length-L.length,d=new Date(),nm=S.auth?.name||'세종';
+ return`<div class="top"><span style="font-weight:900;color:var(--acc);font-size:19px">세모</span><span style="flex:1"></span><span class="strk"><span class="fl">🔥</span>${S.streak}</span><button class="ib" data-a="tab" data-v="cal" aria-label="알림">${ic.bell}</button></div>
+ <div class="hello"><div class="m">${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일 · 샘플 데이터</div><h1>${esc(nm)}님,<br>오늘 챙길 것 ${top.filter(x=>!S.done[x.i]).length}개 남았어요</h1></div>
+ ${P.noti.notice&&top[0]?`<div class="push"><span>🔔</span><div><b>내일 08:00 알림 미리보기</b><br>“${esc(top[0].t)}” 마감 ${dl(top[0].d)} 외 ${top.length-1}건</div></div>`:''}
+ <h2>오늘 꼭 볼 것 TOP 3 <small>점수순</small></h2>${top.map(x=>card(x,{full:1})).join('')}
+ ${cosPanel()}
+ <h2>다가오는 마감 <small data-a="tab" data-v="cal" style="cursor:pointer">전체 ›</small></h2>${soon.map(x=>`<a class="mini" href="${x.u}" target="_blank" rel="noopener" data-a="open" data-v="${x.i}"><span class="dd${x.d<=3?' hot':''}">${dl(x.d)}</span><span class="x">${esc(x.t)}</span><span class="m">›</span></a>`).join('')}
+ <h2>그 외 추천 <small>${L.length-3}건</small></h2>${L.slice(3).map(x=>card(x)).join('')}
+ <div class="m center" style="margin-top:10px">대상이 아니거나 연동 전이라 제외된 정보 ${n}건 · <span data-a="tab" data-v="find" style="color:var(--accInk);cursor:pointer;font-weight:700">탐색에서 모두 보기</span></div>`}
+function find(){const q=S.q.trim().toLowerCase(),src=[...new Set(I.map(x=>x.s))];
+ let L=all().filter(x=>(S.fc==='all'||x.c===S.fc)&&(S.fs==='all'||x.s===S.fs)&&(!q||(x.t+x.s+G[x.c]).toLowerCase().includes(q)));
+ if(S.fo==='out')L=L.filter(x=>!inGoal(x));else if(S.fo==='mine')L=L.filter(x=>inGoal(x)&&ok(x));
+ L.sort(S.sort==='d'?(a,b)=>a.d-b.d:(a,b)=>(ok(b)-ok(a))||b.sc.sum-a.sc.sum);
+ const ch=(k,v,l)=>`<button class="chip sm${S[k]===v?' on':''}" data-a="f" data-k="${k}" data-v="${v}">${l}</button>`;
+ return`<div class="top"><span class="tt">정보 탐색</span></div>
+ <div class="search">${ic.find}<input id="q" placeholder="장학금, 공모전, 토익… 검색" value="${esc(S.q)}">${S.q?'<button class="bm" data-a="clr" aria-label="지우기">✕</button>':''}</div>
+ <div class="flabel">범위</div><div class="chips">${ch('fo','all','전체')}${ch('fo','mine','내 맞춤')}${ch('fo','out','설정에서 안 고른 정보')}</div>
+ <div class="flabel">정보 종류</div><div class="chips">${ch('fc','all','전체')}${Object.keys(G).map(k=>ch('fc',k,GI[k]+' '+G[k])).join('')}</div>
+ <div class="flabel">출처</div><div class="chips">${ch('fs','all','전체')}${src.map(s=>ch('fs',s,s)).join('')}</div>
+ <div class="sortbar"><span class="m">${L.length}건</span><div class="chips" style="padding:0">${ch('sort','score','추천순')}${ch('sort','d','마감 임박순')}</div></div>
+ ${L.map(x=>card(x,{search:1,full:1})).join('')||'<div class="m center" style="margin:40px 0">조건에 맞는 정보가 없어요</div>'}
+ <div class="note">💡 마음에 드는 정보는 🔖 저장하면 저장 탭과 마감 알림에 들어가요. 관심 분야를 바꾸려면 마이 &gt; 맞춤 설정 다시하기.</div>`}
+function cal(){const L=list().concat(all().filter(x=>!ok(x)&&S.saved[x.i])),cn=i=>L.filter(x=>x.d==i).length;let c='';
+ for(let i=0;i<14;i++){const d=new Date(Date.now()+i*864e5);c+=`<button class="day${S.day===i?' on':''}${i==0?' today':''}${d.getDay()==0?' sun':''}" data-a="day" data-v="${i}"><small>${WD[d.getDay()]}</small><b>${d.getDate()}</b><i>${'●'.repeat(Math.min(cn(i),3))}</i></button>`}
+ const f=(S.day<0?L.filter(x=>x.d<14):L.filter(x=>x.d==S.day)).sort((a,b)=>a.d-b.d),d0=new Date();
+ return`<div class="top"><span class="tt">${d0.getFullYear()}년 ${d0.getMonth()+1}월 · 마감 달력</span></div>
+ <div class="m center">모든 출처의 마감이 자동 등록돼요 · 알림 ${P.al.join('·')||'꺼짐'} 오전 8시</div>
+ <div class="strip">${c}</div><h2>${S.day<0?'14일 안 마감':(new Date(Date.now()+S.day*864e5).getMonth()+1)+'월 '+new Date(Date.now()+S.day*864e5).getDate()+'일 마감'} <small>${f.length}건</small></h2>
+ ${f.map(x=>card(x)).join('')||'<div class="m center" style="margin:30px 0">이 날은 마감이 없어요</div>'}`}
+function saved(){const L=all().filter(x=>S.saved[x.i]).sort((a,b)=>a.d-b.d);
+ return`<div class="top"><span class="tt">저장한 정보</span></div><div class="m center">저장한 정보는 대상 조건과 상관없이 마감 알림을 보내요</div>
+ ${L.map(x=>card(x,{search:1})).join('')||`<div class="center" style="margin:50px 0"><div style="font-size:40px">🔖</div><div class="sub">아직 저장한 정보가 없어요</div><button class="btn ghost" data-a="tab" data-v="find" style="width:auto;margin:14px auto 0;padding:10px 18px">정보 탐색하러 가기</button></div>`}`}
+function my(){const a=S.auth;
+ return`<div class="top"><span class="tt">마이</span></div>
+ <div class="prof"><div class="av">${esc((a?.name||'게')[0])}</div><div><b style="font-size:17px">${esc(a?.name||'게스트')}</b><div class="sub">${a?`${esc(a.majorName)} · ${P.grade}학년 · ${P.status}`:'학번 인증 전 · 샘플 프로필'}</div>${a?`<div class="m">학번 ${esc(a.sid.slice(0,4))}****${a.mode==='live'?' · 포털 인증':' · 가상 인증'}</div>`:''}</div></div>
+ <h2>내 맞춤 기준</h2><div class="sub">챙길 것: ${P.goals.map((k,i)=>(i+1)+'위 '+G[k]).join(', ')||'없음'}<br>관심 분야: ${P.tags.map(k=>T[k]).join(', ')||'없음'} · 장학 ${P.money} · 코스모스 ${P.cos}</div>
+ <h2>알림</h2>${[['notice','맞춤 정보 알림'],['deadline','마감일 알림'],['weekly','주간 요약 알림']].map(([k,l])=>`<div class="tg"><span class="lb">${l}</span><button class="sw${P.noti[k]?' on':''}" data-a="noti" data-v="${k}"></button></div>`).join('')}
+ <div style="margin-top:14px">
+ <button class="menu" data-a="redo"><span>맞춤 설정 다시하기</span><span class="m">›</span></button>
+ <label class="menu" style="display:flex"><span>코스모스 스냅샷 불러오기 <span class="m">(${COS?'불러옴 · '+(COS.courses||[]).length+'과목':'시연 준비용'})</span></span><span class="m">›</span><input type="file" id="cosFile" accept=".json,application/json" hidden></label>
+ ${COS?'<button class="menu" data-a="cosClear"><span>코스모스 스냅샷 지우기</span><span class="m">›</span></button>':''}
+ <button class="menu" data-a="viewTerms"><span>개인정보 처리 내용 보기</span><span class="m">›</span></button>
+ ${a?'<button class="menu" data-a="logout"><span>로그아웃</span><span class="m">›</span></button>':'<button class="menu" data-a="toTerms"><span>학번 인증하기</span><span class="m">›</span></button>'}
+ <button class="menu" data-a="withdraw" style="color:var(--red)"><span>동의 철회 및 탈퇴 (모든 기록 삭제)</span><span class="m">›</span></button></div>
+ <div class="m center" style="margin-top:18px">학생 팀 프로젝트 프로토타입 · 세종대학교 공식 서비스가 아님</div>`}
+
+/* ===== 렌더 ===== */
+const TABS=[['home','홈',ic.home],['find','탐색',ic.find],['cal','캘린더',ic.cal],['saved','저장',ic.bmk],['my','마이',ic.user]];
+function render(){let h,nav=false;
+ if(S.scr==='splash')h=splash();else if(S.scr==='terms')h=terms();else if(S.scr==='login')h=login();else if(S.scr==='survey')h=survey();else if(S.scr==='welcome')h=welcome();
+ else{nav=true;h=({home,find,cal,saved,my}[S.tab]||home)()+`<nav>${TABS.map(([k,l,i])=>`<button class="${S.tab==k?'on':''}" data-a="tab" data-v="${k}">${i}${l}</button>`).join('')}</nav>`}
+ if(S.toast)h+=`<div class="toast">${S.toast}</div>`;
+ $.className='phone'+(nav?'':' noNav');
+ const qa=document.activeElement?.id==='q',pos=qa?document.activeElement.selectionStart:0;
+ $.innerHTML=h;
+ if(qa){const e=document.getElementById('q');e.focus();e.setSelectionRange(pos,pos)}
+ save()}
+
+/* ===== 학번 인증 ===== */
+function gradeFrom(sid){const y=2000+ +sid.slice(0,2),now=new Date(),cy=now.getFullYear()-(now.getMonth()<2?1:0);return Math.min(4,Math.max(1,cy-y+1))}
+async function doAuth(sid,pw){
+ if(!/^\d{8}$/.test(sid))throw Error('학번은 숫자 8자리로 입력해주세요');
+ if(!pw)throw Error('비밀번호를 입력해주세요');
+ if(S.authMode==='demo'){
+  if(pw.length<4)throw Error('비밀번호가 올바르지 않아요 (시연: 4자 이상)');
+  await new Promise(r=>setTimeout(r,700));
+  const free=+sid.slice(-1)%2==1;
+  return{sid,name:'김세종',majorName:free?'자유전공학부':'컴퓨터공학과',grade:gradeFrom(sid),status:'재학',mode:'demo'}}
+ // 실제 포털 인증: PRO-SEJONGPEIA 데모 서버 (통합 방식). 응답 필드: isSuccess, name, major, grade, status, errorCode
+ const fd=new FormData();fd.append('studentId',sid);fd.append('password',pw);fd.append('authType','UNIFIED');
+ const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),30000);
+ let r;try{r=await fetch('https://lab.suhsaechan.kr/api/sejong-auth/authenticate',{method:'POST',body:fd,signal:ac.signal})}
+ catch(e){throw Error(e.name==='AbortError'?'응답이 30초 넘게 없어요. 잠시 후 다시 시도해주세요':'데모 서버에 연결하지 못했어요 (이 페이지 주소에서는 막혀 있을 수 있어요). 가상 인증으로 시연해주세요')}
+ finally{clearTimeout(tm)}
+ if(!r.ok)throw Error('인증 서버 오류 (HTTP '+r.status+')');
+ const j=await r.json();
+ if(!j.isSuccess){const M={INVALID_CREDENTIALS:'학번 또는 비밀번호가 맞지 않아요',ACCOUNT_LOCKED:'포털 계정이 잠겼어요. 포털에서 잠금을 풀어주세요'};throw Error(M[j.errorCode]||j.errorMessage||'인증에 실패했어요')}
+ return{sid,name:j.name||'',majorName:j.major||'',grade:+String(j.grade||'').replace(/\D/g,'')||gradeFrom(sid),status:/휴학/.test(j.status||'')?'휴학':'재학',mode:'live'}}
+
+/* ===== 이벤트 ===== */
+document.addEventListener('submit',async e=>{if(e.target.id!=='lf')return;e.preventDefault();
+ const f=e.target,sid=f.sid.value.trim(),pwEl=f.pw;let pw=pwEl.value;pwEl.value='';
+ S.err='';S.busy=true;S.sidDraft=sid;render();
+ try{const a=await doAuth(sid,pw);pw=null;
+  S.auth=a;S.sidDraft='';P.grade=a.grade;P.status=a.status;P.major=/자유전공/.test(a.majorName)?'자유전공':'학과 소속';
+  S.scr='survey';S.step=0}
+ catch(er){S.err=er.message}
+ finally{pw=null;S.busy=false;render()}});
+document.addEventListener('change',async e=>{if(e.target.id!=='cosFile')return;const f=e.target.files[0];if(!f)return;
+ S.cosLoading=true;S.tab='home';render();await new Promise(r=>setTimeout(r,1200)); // 시연용 '불러오는 중' 연출
+ try{useSnapshot(JSON.parse(await f.text()),'file');flash('✅ 코스모스 진도를 불러왔어요')}catch(er){flash('⚠️ '+er.message)}
+ S.cosLoading=false;render()});
+document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;render()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const{a,k,v}=b.dataset;
+ if(a==='open'){return} // 링크는 새 탭으로 이동 (기본 동작 유지)
+ if(b.tagName==='A')e.preventDefault();
+ if(a!=='done')S.last=null;
+ if(a==='agree'){if(e.target.closest('.more'))return;const g=S.agree;if(v==='all'){const on=!(g.tos&&g.priv&&g.mkt);g.tos=g.priv=g.mkt=on}else g[v]=!g[v];P.noti.notice=P.noti.weekly=g.mkt}
+ else if(a==='open-t'){e.stopPropagation();S.open=S.open===v?'':v}
+ else if(a==='toLogin'){S.scr='login';S.err=''}
+ else if(a==='guest'){S.auth=null;S.agree={tos:false,priv:false,mkt:false};S.scr='survey';S.step=0}
+ else if(a==='mode'){S.authMode=v;S.err=''}
+ else if(a==='back'){S.scr=v}
+ else if(a==='s')P[k]=k==='grade'?+v:k==='cross'?v==='y':v;
+ else if(a==='m'){const l=P[k],i=l.indexOf(v);if(i<0){if(k!=='goals'||l.length<3)l.push(v)}else l.splice(i,1)}
+ else if(a==='noti')P.noti[v]=!P.noti[v];
+ else if(a==='n'){if(S.step<3)S.step++;else S.scr='welcome'}
+ else if(a==='b'){if(S.step>0)S.step--;else S.scr=S.auth?'login':'terms'}
+ else if(a==='start'){S.scr='main';S.tab='home';scrollTo(0,0)}
+ else if(a==='redo'){S.scr='survey';S.step=0}
+ else if(a==='tab'){S.tab=v;scrollTo(0,0)}
+ else if(a==='day')S.day=S.day==+v?-1:+v;
+ else if(a==='f')S[k]=v;
+ else if(a==='clr')S.q='';
+ else if(a==='save'){if(S.saved[v])delete S.saved[v];else{S.saved[v]=1;flash('🔖 저장했어요 · 마감 알림 '+(P.al.join('·')||'꺼짐'))}}
+ else if(a==='viewTerms'){S.scr='terms';S.open='priv'}
+ else if(a==='toTerms'){S.scr='terms'}
+ else if(a==='logout'){S.auth=null;S.scr='terms';S.agree={tos:false,priv:false,mkt:false}}
+ else if(a==='cosClear'){COS=null;I.length=COS_BASE;localStorage.removeItem(COS_KEY)}
+ else if(a==='withdraw'){localStorage.removeItem(COS_KEY);COS=null;I.length=COS_BASE;localStorage.removeItem(KEY);P=structuredClone(P0);S=structuredClone(S0);S.scr='terms'}
+ else if(a==='done'){if(S.done[v]){delete S.done[v];S.last=null}else{S.done[v]=1;S.last=+v;if(!S.hit){S.hit=1;S.streak++;flash('🔥 오늘 streak +1! '+S.streak+'일 연속 챙김')}}}
+ render()});
+let ft;function flash(m){S.toast=m;clearTimeout(ft);ft=setTimeout(()=>{S.toast='';S.last=null;render()},2600)}
+load();render();initSnapshot();
+if(S.scr==='splash')setTimeout(()=>{S.scr='terms';render()},1300);
+</script></body></html>
